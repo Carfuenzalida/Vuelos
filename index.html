@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#081426" />
+  <meta name="description" content="Comparador de vuelos dentro de Chile para LATAM, SKY Airline y JetSMART." />
+  <title>Vuelos Chile | Comparador</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav container">
+      <a class="brand" href="#" aria-label="Inicio Vuelos Chile">
+        <span class="brand-mark">✈</span>
+        <span>Vuelos Chile</span>
+      </a>
+      <span class="live-badge"><span class="dot"></span> Consulta en vivo</span>
+    </nav>
+
+    <div class="hero-content container">
+      <div class="eyebrow">LATAM · SKY · JetSMART</div>
+      <h1>Compara vuelos por fecha y destino</h1>
+      <p>Busca ofertas disponibles para rutas nacionales y revisa horarios, escalas y precio total en pesos chilenos.</p>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="search-card" aria-labelledby="search-title">
+      <div class="section-heading">
+        <div>
+          <p class="overline">Nueva búsqueda</p>
+          <h2 id="search-title">¿Dónde quieres viajar?</h2>
+        </div>
+        <button id="swapButton" class="icon-button" type="button" aria-label="Intercambiar origen y destino" title="Intercambiar origen y destino">⇄</button>
+      </div>
+
+      <form id="flightForm" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            <span>Origen</span>
+            <input id="origin" name="origin" list="airports" placeholder="Ej: La Serena (LSC)" autocomplete="off" required />
+            <small>Código IATA o ciudad</small>
+          </label>
+
+          <label class="field">
+            <span>Destino</span>
+            <input id="destination" name="destination" list="airports" placeholder="Ej: Santiago (SCL)" autocomplete="off" required />
+            <small>Código IATA o ciudad</small>
+          </label>
+
+          <label class="field">
+            <span>Fecha de ida</span>
+            <input id="departureDate" name="departureDate" type="date" required />
+          </label>
+
+          <label class="field" id="returnField">
+            <span>Fecha de vuelta</span>
+            <input id="returnDate" name="returnDate" type="date" />
+          </label>
+
+          <label class="field">
+            <span>Pasajeros adultos</span>
+            <select id="adults" name="adults">
+              <option value="1">1 adulto</option>
+              <option value="2">2 adultos</option>
+              <option value="3">3 adultos</option>
+              <option value="4">4 adultos</option>
+              <option value="5">5 adultos</option>
+              <option value="6">6 adultos</option>
+              <option value="7">7 adultos</option>
+              <option value="8">8 adultos</option>
+              <option value="9">9 adultos</option>
+            </select>
+          </label>
+
+          <div class="field options-field">
+            <span>Opciones</span>
+            <label class="check-row">
+              <input id="oneWay" type="checkbox" />
+              <span>Solo ida</span>
+            </label>
+            <label class="check-row">
+              <input id="nonStop" type="checkbox" />
+              <span>Solo vuelos directos</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="formError" class="form-error" role="alert" hidden></div>
+
+        <button id="searchButton" class="primary-button" type="submit">
+          <span class="button-label">Buscar vuelos</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <datalist id="airports"></datalist>
+    </section>
+
+    <section id="summarySection" class="summary-card" hidden>
+      <div>
+        <p class="overline">Resultados para</p>
+        <h2 id="routeSummary"></h2>
+        <p id="dateSummary" class="muted"></p>
+      </div>
+      <button id="newSearchButton" class="secondary-button" type="button">Modificar búsqueda</button>
+    </section>
+
+    <section id="loadingState" class="state-card" hidden aria-live="polite">
+      <div class="plane-loader">✈</div>
+      <h2>Buscando las mejores alternativas</h2>
+      <p>Consultando disponibilidad para LATAM, SKY y JetSMART…</p>
+    </section>
+
+    <section id="resultsSection" hidden>
+      <div class="results-header">
+        <div>
+          <p class="overline">Comparación</p>
+          <h2>Vuelos encontrados</h2>
+        </div>
+        <label class="sort-control">
+          <span>Ordenar por</span>
+          <select id="sortResults">
+            <option value="price">Menor precio</option>
+            <option value="departure">Hora de salida</option>
+            <option value="duration">Menor duración</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="airlineFilters" class="airline-filters" aria-label="Filtrar por aerolínea"></div>
+      <div id="resultsList" class="results-list"></div>
+    </section>
+
+    <section id="emptyState" class="state-card" hidden>
+      <div class="state-icon">🔎</div>
+      <h2>No encontramos ofertas para esa búsqueda</h2>
+      <p>Prueba cambiando la fecha, desactivando “solo vuelos directos” o consultando directamente en cada aerolínea.</p>
+    </section>
+
+    <section id="errorState" class="state-card error-state" hidden>
+      <div class="state-icon">⚠️</div>
+      <h2>No fue posible consultar los vuelos</h2>
+      <p id="errorMessage">Revisa la configuración de la API o intenta nuevamente.</p>
+    </section>
+
+    <section class="official-card">
+      <div>
+        <p class="overline">Compra segura</p>
+        <h2>Revisa el precio final en el sitio oficial</h2>
+        <p>Las tarifas pueden cambiar al agregar equipaje, asiento, tasas u otros servicios.</p>
+      </div>
+      <div class="official-links">
+        <a href="https://www.latamairlines.com/cl/es" target="_blank" rel="noopener noreferrer">LATAM ↗</a>
+        <a href="https://www.skyairline.com/flights/es-cl/" target="_blank" rel="noopener noreferrer">SKY ↗</a>
+        <a href="https://jetsmart.com/cl/es/" target="_blank" rel="noopener noreferrer">JetSMART ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-content">
+      <p>Vuelos Chile es un comparador independiente y no representa a las aerolíneas.</p>
+      <p>Precios referenciales sujetos a disponibilidad.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

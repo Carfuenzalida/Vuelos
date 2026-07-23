@@ -1,0 +1,16 @@
+{
+  "name": "vuelos-chile-comparador",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comparador de vuelos en Chile para LATAM, SKY Airline y JetSMART.",
+  "scripts": {
+    "dev": "vercel dev",
+    "check": "node --check app.js && node --check api/flights.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "vercel": "^44.7.3"
+  }
+}
